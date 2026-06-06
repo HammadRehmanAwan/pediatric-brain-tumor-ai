@@ -137,27 +137,51 @@ def download_tcia(dataset: dict, output_dir: Path):
     out = output_dir / collection
     out.mkdir(parents=True, exist_ok=True)
 
+    # BraTS-PEDs requires TCIA account login
+    print(f"\nNOTE: {collection} requires a free TCIA account.")
+    print("Register at: https://www.cancerimagingarchive.net/")
+    username = input("TCIA username (or press Enter to skip): ").strip()
+    if not username:
+        print(f"Skipping {collection}. See scripts/README_DATASETS.md for manual download.")
+        return
+    password = input("TCIA password: ").strip()
+
     print(f"\nQuerying TCIA for collection: {collection}")
-    series = nbia.getSeries(collection=collection)
+    series = nbia.getSeries(collection=collection, username=username, password=password)
+    if not series:
+        print("No series found. Check your credentials and collection name.")
+        return
     print(f"Found {len(series)} series")
 
     print(f"Downloading to {out} ...")
-    nbia.downloadSeries(series, path=str(out), format="dcm")
+    nbia.downloadSeries(series, path=str(out), format="dcm", username=username, password=password)
     print(f"Done. Files saved to {out}")
 
 
 def download_synapse(dataset: dict, output_dir: Path):
-    if not check_tool("synapse"):
+    try:
+        import synapseclient
+    except ImportError:
         print("Installing synapseclient...")
         subprocess.check_call([sys.executable, "-m", "pip", "install", "synapseclient", "-q"])
+        import synapseclient
 
     syn_id = dataset["synapse_id"]
     out = output_dir / syn_id
     out.mkdir(parents=True, exist_ok=True)
 
-    print(f"\nDownloading Synapse entity {syn_id} to {out}")
-    print("NOTE: You must be logged in to Synapse. Run: synapse login")
-    subprocess.check_call(["synapse", "get", "-r", syn_id, "--downloadLocation", str(out)])
+    print(f"\nNOTE: Synapse requires a free account. Register at: https://www.synapse.org/")
+    print("Get your auth token at: https://www.synapse.org/#!PersonalAccessTokens")
+    auth_token = input("Synapse auth token (or press Enter to skip): ").strip()
+    if not auth_token:
+        print(f"Skipping. See scripts/README_DATASETS.md for manual download instructions.")
+        return
+
+    syn = synapseclient.Synapse()
+    syn.login(authToken=auth_token, silent=True)
+    print(f"Logged in to Synapse. Downloading {syn_id} → {out}")
+
+    entity = syn.get(syn_id, downloadLocation=str(out))
     print(f"Done. Files saved to {out}")
 
 
