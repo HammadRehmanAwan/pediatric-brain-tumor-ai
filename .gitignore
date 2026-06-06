@@ -1,0 +1,35 @@
+# Data — never commit patient data
+data/raw/
+data/processed/
+models/
+results/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+.eggs/
+
+# DVC
+*.dvc
+.dvc/tmp/
+.dvc/cache/
+
+# Experiment tracking
+wandb/
+mlruns/
+lightning_logs/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+*.swp
+
+# Secrets / credentials
+.env
+*.key
+synapse_credentials.json

@@ -1,0 +1,36 @@
+model:
+  cnn_backbone: resnet50        # or efficientnet_b4
+  vit_backbone: vit_base_patch16_224
+  pretrained: true
+  n_classes: 5
+  in_channels: 4
+  dropout: 0.3
+  age_embedding_dim: 32
+  fusion_hidden_dim: 256
+
+classes: [LGG, DMG, MB, EP, ATRT]
+
+training:
+  epochs: 100
+  batch_size: 16
+  lr: 1e-4
+  weight_decay: 1e-5
+  scheduler: cosine
+  warmup_epochs: 5
+  label_smoothing: 0.1
+
+  # Class weights to handle severe imbalance (ATRT is rare)
+  class_weights: [1.0, 2.0, 1.5, 1.5, 3.0]
+
+data:
+  input_size: [224, 224]
+  slice_selection: middle_3   # use 3 central slices and max-pool
+  modalities: [t1, t1ce, t2, flair]
+
+metrics:
+  auc_roc_target: 0.90
+  balanced_accuracy_target: 0.80
+
+wandb:
+  project: pediatric-brain-tumor-cls
+  entity: null

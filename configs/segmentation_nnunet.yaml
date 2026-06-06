@@ -1,0 +1,39 @@
+dataset_name: BraTSPeds
+dataset_id: 1
+
+# nnU-Net configurations to train (for ensemble)
+configs:
+  - 2d
+  - 3d_fullres
+  - 3d_lowres
+
+# Training settings
+folds: [0, 1, 2, 3, 4]
+max_epochs: 1000
+early_stopping_patience: 50
+
+# Target labels
+labels:
+  0: background
+  1: NETC   # Non-Enhancing Tumor Core
+  2: CC     # Cystic Component
+  3: ET     # Enhancing Tumor
+  4: ED     # Surrounding Edema
+
+# Evaluation targets
+metrics:
+  dsc_whole_tumor_target: 0.88
+  hd95_target: 10.0   # mm
+
+# Augmentation (nnU-Net handles most automatically)
+augmentation:
+  rotation: true
+  scaling: true
+  elastic_deformation: true
+  gamma: true
+  mirror: true
+
+# Experiment tracking
+wandb:
+  project: pediatric-brain-tumor-seg
+  entity: null   # set your W&B username/team
